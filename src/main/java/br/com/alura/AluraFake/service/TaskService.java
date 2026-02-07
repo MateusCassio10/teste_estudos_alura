@@ -104,13 +104,13 @@ public class TaskService {
             return;
         }
         
-        var noTasksFound = !taskRepository.existsAnyTaskByCourseId(courseId);
+        var noTasksFound = !taskRepository.existsByCourseId(courseId);
         if (noTasksFound) {
             taskValidator.validateFirstTaskOrder(orderNumber);
             return;
         }
         
-        var nextOrderNumber = taskRepository.findLastTaskIdByCourse(courseId) + 1;
+        var nextOrderNumber = taskRepository.findMaxOrderNumberByCourseId(courseId) + 1;
         taskValidator.validateOrderSequence(orderNumber, nextOrderNumber);
     }
 

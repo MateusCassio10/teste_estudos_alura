@@ -25,10 +25,6 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findTaskAlreadyUtilizedByCourseId(@Param("statement") String statement,
                                                  @Param("courseId") Long courseId);
 
-    @Query(
-            value = "SELECT * FROM Task WHERE order_number = :orderNumber AND course_id = :courseId",
-            nativeQuery = true
-    )
     Optional<Task> findByOrderAndCourseId(Integer orderNumber, Long courseId);
 
     @Transactional
@@ -39,14 +35,9 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
             """, nativeQuery = true)
     void updateOrder(Integer orderNumber, Long courseId);
 
-    @Query("SELECT COUNT(t) > 0 FROM Task t WHERE t.course.id = :courseId")
-    boolean existsAnyTaskByCourseId(Long courseId);
+    boolean existsByCourseId(Long courseId);
 
-    @Query(
-            value = "SELECT MAX(order_number) FROM Task WHERE course_id = :courseId",
-            nativeQuery = true
-    )
-    Long findLastTaskIdByCourse(@Param("courseId") Long courseId);
+    Long findMaxOrderNumberByCourseId(Long courseId);
 
     @Query("""
             SELECT COUNT(DISTINCT t.type) = :totalTypes

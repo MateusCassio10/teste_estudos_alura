@@ -35,10 +35,8 @@ public class CourseService {
     @Transactional
     public void createCourse(CreateCourseRequest request, User instructor) {
         log.info("Creating course '{}' for instructor id: {}", request.title(), instructor.getId());
-        
         var course = courseMapper.toEntity(request, instructor);
         var savedCourse = courseRepository.save(course);
-        
         log.info("Course created successfully with id: {}", savedCourse.getId());
     }
 
@@ -51,26 +49,19 @@ public class CourseService {
     @Transactional
     public Course publishCourse(Long courseId) {
         log.info("Publishing course with id: {}", courseId);
-        
         var course = findCourseById(courseId);
-        
         courseValidator.validateCourseStatus(course);
-        
-        var hasAllTypes = taskRepository.verifyTypeOfTasksByCourseId(
-                courseId, 
-                TaskType.values().length, 
-                FormatUtil.getAllCodesFromEnum(TaskType.class)
-        );
+
+        var hasAllTypes = taskRepository.verifyTypeOfTasksByCourseId(courseId, TaskType.values().length, FormatUtil.getAllCodesFromEnum(TaskType.class));
         courseValidator.validateHasAllTaskTypes(hasAllTypes);
-        
+
         var tasks = taskRepository.findByCourseId(courseId);
         courseValidator.validateSequentialOrders(tasks);
-        
+
         course.setStatus(CourseStatus.PUBLISHED);
         course.setPublishedAt(LocalDateTime.now());
-        
+
         var publishedCourse = courseRepository.save(course);
-        
         log.info("Course published successfully with id: {}", publishedCourse.getId());
         return publishedCourse;
     }
@@ -78,15 +69,14 @@ public class CourseService {
     @Transactional(readOnly = true)
     public List<InstructorCourseReportDTOInterface> findCoursesByInstructor(Long instructorId) {
         log.info("Finding courses report for instructor id: {}", instructorId);
-        
+
         var instructor = findUserById(instructorId);
-        validateInstructor(instructor);
-        
+        courseValidator.validateInstructor(instructor);
+
         var reportData = courseRepository.listCurseReportByInstructor(instructorId);
-        
-        log.info("Found {} courses for instructor id: {}", 
+        log.info("Found {} courses for instructor id: {}",
                 reportData != null ? reportData.size() : 0, instructorId);
-        
+
         return reportData;
     }
 
@@ -106,12 +96,5 @@ public class CourseService {
                     log.error("User not found with id: {}", userId);
                     return new ObjectNotFoundException(User.class);
                 });
-    }
-
-    public void validateInstructor(User user) {
-        if (!user.isInstructor()) {
-            log.warn("User id {} is not an instructor", user.getId());
-            throw new IllegalArgumentException("Não foi possível entregar o relatório, pois o usuário não é um Instrutor");
-        }
     }
 }

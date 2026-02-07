@@ -2,6 +2,7 @@ package br.com.alura.AluraFake.mapper;
 
 import br.com.alura.AluraFake.domain.Course;
 import br.com.alura.AluraFake.domain.User;
+import br.com.alura.AluraFake.dto.course.InstructorCourseReportDTOInterface;
 import br.com.alura.AluraFake.dto.course.request.CreateCourseRequest;
 import br.com.alura.AluraFake.dto.course.response.CourseListResponse;
 import br.com.alura.AluraFake.dto.course.response.CourseResponse;
@@ -26,13 +27,16 @@ public interface CourseMapper {
 
     CourseResponse toResponse(Course course);
 
+    @Mapping(target = "numberOfTasks", source = "numberOfQuestion")
+    CourseListResponse toCourseListResponse(InstructorCourseReportDTOInterface data);
+
     @Mapping(target = "status", source = "status")
     @Mapping(target = "publishedAt", source = "publishedAt", qualifiedByName = "formatDateTime")
     @Mapping(target = "numberOfTasks", expression = "java(0)")
     CourseListResponse toCourseListResponse(Course course);
 
     default InstructorCourseReportResponse toInstructorCourseReportResponse(
-            List<CourseListResponse> courses, 
+            List<CourseListResponse> courses,
             Integer numberOfCoursesPublished
     ) {
         return new InstructorCourseReportResponse(courses, numberOfCoursesPublished);
@@ -45,7 +49,7 @@ public interface CourseMapper {
         }
         return dateTime.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
     }
-    
+
     @Named("countTasks")
     default Integer countTasks(Course course) {
         return 0; // Será implementado quando houver relacionamento @OneToMany

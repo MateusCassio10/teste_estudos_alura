@@ -2,6 +2,7 @@ package br.com.alura.AluraFake.validator;
 
 import br.com.alura.AluraFake.domain.Course;
 import br.com.alura.AluraFake.domain.Task;
+import br.com.alura.AluraFake.domain.User;
 import br.com.alura.AluraFake.domain.enums.CourseStatus;
 import br.com.alura.AluraFake.exception.DataIntegrityException;
 import lombok.extern.slf4j.Slf4j;
@@ -35,11 +36,20 @@ public class CourseValidator {
                 .sorted()
                 .toList();
 
-        for (int i = 0; i < orders.size(); i++) {
-            if (orders.get(i) != i + 1) {
+        int expectedOrder = 1;
+        for (var order : orders) {
+            if (order != expectedOrder) {
                 log.warn("Non-sequential orders found");
                 throw new DataIntegrityException("A sequência de atividades não é contínua!");
             }
+            expectedOrder++;
+        }
+    }
+    
+    public void validateInstructor(User user) {
+        if (!user.isInstructor()) {
+            log.warn("User id {} is not an instructor", user.getId());
+            throw new IllegalArgumentException("Não foi possível entregar o relatório, pois o usuário não é um Instrutor");
         }
     }
 }

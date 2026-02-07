@@ -67,28 +67,18 @@ public class CourseController {
     @GetMapping("/instructor/{instructorId}/courses")
     @ResponseStatus(HttpStatus.OK)
     @PreAuthorize("hasRole('INSTRUCTOR')")
-    public InstructorCourseReportResponse getInstructorCoursesReport(
-            @PathVariable("instructorId") Long instructorId
-    ) {
+    public InstructorCourseReportResponse getInstructorCoursesReport(@PathVariable("instructorId") Long instructorId) {
         log.info("Fetching courses report for instructor: {}", instructorId);
         var reportData = courseService.findCoursesByInstructor(instructorId);
-        
+
         if (reportData == null || reportData.isEmpty()) {
             return courseMapper.toInstructorCourseReportResponse(Collections.emptyList(), 0);
         }
-        
         var courses = reportData.stream()
-                .map(data -> new CourseListResponse(
-                        data.getId(),
-                        data.getTitle(),
-                        data.getStatus(),
-                        data.getPublishedAt(),
-                        data.getNumberOfQuestion()
-                ))
+                .map(courseMapper::toCourseListResponse)
                 .toList();
         
         var publishedCount = reportData.getFirst().getNumberOfCoursesPublished();
-        
         return courseMapper.toInstructorCourseReportResponse(courses, publishedCount);
     }
 }
