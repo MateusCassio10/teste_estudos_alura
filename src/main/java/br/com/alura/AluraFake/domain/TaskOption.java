@@ -1,6 +1,5 @@
 package br.com.alura.AluraFake.domain;
 
-import br.com.alura.AluraFake.dto.task.TaskOptionDTO;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -8,8 +7,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "task_option")
 public class TaskOption {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,11 +30,6 @@ public class TaskOption {
         this.id = id;
         this.alternative = alternative;
         this.isCorrect = isCorrect;
-    }
-
-    public TaskOption(TaskOptionDTO taskOptionDTO) {
-        this.alternative = taskOptionDTO.option();
-        this.isCorrect = taskOptionDTO.isCorrect();
     }
 
 

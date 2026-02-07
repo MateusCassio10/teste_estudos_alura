@@ -1,10 +1,10 @@
-CREATE TABLE User(
-    id bigint(20) NOT NULL AUTO_INCREMENT,
-    createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    name varchar(50) NOT NULL,
-    email varchar(50) NOT NULL,
-    role enum('STUDENT', 'INSTRUCTOR') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'STUDENT',
-    password varchar(255) NOT NULL,
-    PRIMARY KEY (id),
-    CONSTRAINT UC_Email UNIQUE (email)
-)ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+CREATE TABLE "user" (
+    id BIGSERIAL PRIMARY KEY,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    name VARCHAR(50) NOT NULL,
+    email VARCHAR(50) NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'STUDENT',
+    password VARCHAR(255) NOT NULL,
+    CONSTRAINT uc_email UNIQUE (email),
+    CONSTRAINT chk_role CHECK (role IN ('STUDENT', 'INSTRUCTOR'))
+);

@@ -1,11 +1,11 @@
-CREATE TABLE Course (
-    id bigint(20) NOT NULL AUTO_INCREMENT,
-    createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    title varchar(50) NOT NULL,
-    description varchar(255) NOT NULL,
-    instructor_id bigint(20) NOT NULL,
-    status enum('BUILDING', 'PUBLISHED') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'BUILDING',
-    publishedAt datetime DEFAULT NULL,
-    PRIMARY KEY (id),
-    CONSTRAINT FK_Author FOREIGN KEY (instructor_id) REFERENCES User(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci ROW_FORMAT=DYNAMIC;
+CREATE TABLE course (
+    id BIGSERIAL PRIMARY KEY,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    title VARCHAR(50) NOT NULL,
+    description VARCHAR(255) NOT NULL,
+    instructor_id BIGINT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'BUILDING',
+    published_at TIMESTAMP DEFAULT NULL,
+    CONSTRAINT fk_instructor FOREIGN KEY (instructor_id) REFERENCES "user"(id) ON DELETE CASCADE,
+    CONSTRAINT chk_status CHECK (status IN ('BUILDING', 'PUBLISHED'))
+);
